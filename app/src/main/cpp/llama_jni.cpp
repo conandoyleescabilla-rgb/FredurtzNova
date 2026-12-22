@@ -81,12 +81,12 @@ Java_com_fredurtz_nova_LlamaNative_nativeLoad(JNIEnv * env, jclass,
 
     llama_model_params mparams = llama_model_default_params();
     mparams.n_gpu_layers = 0;
-    mparams.use_mmap = true;
+    mparams.load_mode = LLAMA_LOAD_MODE_MMAP;
 
     g_model = llama_model_load_from_file(path, mparams);
     if (!g_model) {
         LOGI("mmap load failed, retrying without mmap");
-        mparams.use_mmap = false;
+        mparams.load_mode = LLAMA_LOAD_MODE_NONE;
         g_model = llama_model_load_from_file(path, mparams);
     }
     env->ReleaseStringUTFChars(jpath, path);
