@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Fredurtz × Nova</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#1e293b;border-bottom:1px solid #334155;gap:6px}
+.brand{font-weight:700;font-size:17px;white-space:nowrap}
+.hbtns{display:flex;gap:6px}
+button{cursor:pointer;font-family:inherit}
+.btn{background:#334155;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.btn-p{background:#2563eb;border-color:#2563eb;color:#fff}
+.btn-d{background:#7f1d1d;border-color:#991b1b;color:#fecaca}
+.mbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0b1220;border-bottom:1px solid #334155}
+#mStatus{flex:1;font-size:12px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel{display:none;background:#1e293b;border-bottom:1px solid #334155;padding:14px;max-height:70dvh;overflow-y:auto}
+.panel.open{display:block}
+label{display:block;font-size:13px;font-weight:700;color:#cbd5e1;margin:6px 0}
+textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:10px;font-size:15px;font-family:inherit}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.vnote{font-size:12px;color:#94a3b8;flex:1}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:17px}
+.msg{max-width:92%;padding:11px 14px;border-radius:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.u{align-self:flex-end;background:#2563eb;color:#fff}
+.a{align-self:flex-start;background:#1e293b;border:1px solid #475569;color:#f8fafc}
+.s{align-self:center;background:#1e293b;border:1px solid #334155;color:#cbd5e1;font-size:14px;max-width:96%}
+.mact{display:flex;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #334155}
+.mbtn{background:#0f172a;color:#cbd5e1;border:1px solid #475569;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:600}
+#attBar{display:none;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#1e293b;border-top:1px solid #334155}
+#attBar.show{display:flex}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #3b82f6;color:#93c5fd;padding:5px 9px;border-radius:8px;font-size:13px}
+.chip b{cursor:pointer;color:#f87171;font-size:16px}
+footer{display:flex;gap:8px;padding:10px;background:#1e293b;border-top:1px solid #334155;align-items:flex-end}
+#inp{flex:1;min-height:48px;max-height:140px;resize:none;font-size:17px}
+.hitem{display:flex;justify-content:space-between;align-items:center;padding:9px;border:1px solid #475569;border-radius:8px;margin-bottom:8px;background:#0f172a;gap:8px}
+.htitle{font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;padding:9px 15px;border-radius:10px;font-size:14px;font-weight:600;display:none;z-index:99;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<header>
+  <div class="brand">Fredurtz × Nova</div>
+  <div class="hbtns">
+    <button type="button" class="btn" onclick="toggle('histBox')">History</button>
+    <button type="button" class="btn" onclick="toggle('personaBox')">System Command Persona</button>
+    <button type="button" class="btn" onclick="newChat()">+ New</button>
+  </div>
+</header>
+
+<div class="mbar">
+  <div id="mStatus">No model selected</div>
+  <button type="button" class="btn" onclick="pickModel()">Import</button>
+  <button type="button" class="btn btn-p" onclick="loadModel()">Load</button>
+  <button type="button" class="btn btn-d" onclick="stopAll()">Stop</button>
+</div>
+
+<div id="histBox" class="panel">
+  <div class="row" style="margin:0 0 10px;justify-content:space-between">
+    <strong style="font-size:14px">Saved History</strong>
+    <button type="button" class="btn btn-d" onclick="clearAllHist()">Clear All</button>
+  </div>
+  <div id="histList"></div>
+</div>
+
+<div id="personaBox" class="panel">
+  <label for="sysInp">System Command Persona:</label>
+  <textarea id="sysInp" rows="4" placeholder="Ilagay ang gusto mong persona/role ng AI..."></textarea>
+  <div class="row">
+    <button type="button" class="btn btn-p" onclick="savePersona()">Save Persona</button>
+    <button type="button" class="btn" onclick="pickVision()">Import Vision</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <div id="vStatus" class="vnote">Vision addon: None (optional mmproj*.gguf)</div>
+  </div>
+</div>
+
+<div id="chat"></div>
+<div id="attBar"></div>
+
+<footer>
+  <button type="button" class="btn" onclick="pickDoc()">+ File</button>
+  <textarea id="inp" rows="1" placeholder="Mag-type ng mensahe..."></textarea>
+  <button type="button" id="sendBtn" class="btn btn-p" onclick="send()">Send</button>
+</footer>
+
+<script>
+const PKEY='fn_persona_v1', HKEY='fn_hist_v1';
+const DEFAULT_PERSONA='You are a helpful, direct offline AI assistant.';
+let persona=localStorage.getItem(PKEY)||DEFAULT_PERSONA;
+let threads=JSON.parse(localStorage.getItem(HKEY)||'[]');
+let curId=threads[0]?threads[0].id:null;
+let attached=[];
+let busy=false;
+let activeAiMsg=null;
+let activeOut='';
+let tmr=null;
+
+function toast(txt){
+  const el=document.getElementById('toast');
+  el.textContent=txt;el.style.display='block';
+  clearTimeout(tmr);tmr=setTimeout(()=>{el.style.display='none';},2200);
+}
+function hasBridge(){
+  if(window.AndroidAI)return true;
+  toast('APK build lang ito gagana.');
+  return false;
+}
+function pickModel(){if(hasBridge())window.AndroidAI.pickModel();}
+function loadModel(){if(hasBridge())window.AndroidAI.loadModel();}
+function pickVision(){if(hasBridge())window.AndroidAI.pickVision();}
+function pickDoc(){if(hasBridge())window.AndroidAI.pickDoc();}
+function stopAll(){if(window.AndroidAI)window.AndroidAI.stop();}
+function setStatus(txt){document.getElementById('mStatus').textContent=txt;}
+
+window.onNativeEvent=function(type,val){
+  if(type==='modelSelected'){setStatus('Selected: '+val+' (tap Load)');}
+  else if(type==='visionSelected'){document.getElementById('vStatus').textContent='Vision addon: '+val;}
+  else if(type==='status'){setStatus(val);}
+  else if(type==='ready'){setStatus('Ready: '+val);toast('Model ready!');}
+  else if(type==='error'){setStatus('Error: '+val);toast(val);}
+  else if(type==='genStart'){busy=true;activeOut='';document.getElementById('sendBtn').textContent='Stop';}
+  else if(type==='token'){
+    if(!activeAiMsg)return;
+    activeOut+=val;
+    activeAiMsg.content=activeOut;
+    const c=document.getElementById('chat');
+    const lastTxt=c.children[c.children.length-1]?.querySelector('.mtxt');
+    if(lastTxt)lastTxt.textContent=activeOut;
+    c.scrollTop=c.scrollHeight;
+  }
+  else if(type==='genDone'){
+    if(activeAiMsg&&!activeOut)activeAiMsg.content='(Stopped / Walang sagot)';
+    busy=false;activeAiMsg=null;
+    document.getElementById('sendBtn').textContent='Send';
+    saveThreads();render();
+  }
+};
+
+window.onDocAttached=function(name,text){
+  attached.push({name:name,text:text});
+  renderAtt();
+  toast('Attached: '+name);
+};
+
+function copyTxt(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast('Copied!')).catch(()=>fbCopy(txt));
+  }else{fbCopy(txt);}
+}
+function fbCopy(txt){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('Copied!');}catch{toast('Copy failed');}
+  ta.remove();
+}
+function saveThreads(){localStorage.setItem(HKEY,JSON.stringify(threads.slice(0,30)));}
+function getCur(){
+  let t=threads.find(x=>x.id===curId);
+  if(!t){t={id:Date.now()+'',title:'New Chat',msgs:[]};threads.unshift(t);curId=t.id;saveThreads();}
+  return t;
+}
+function toggle(id){
+  ['histBox','personaBox'].forEach(x=>{
+    const el=document.getElementById(x);
+    if(x===id)el.classList.toggle('open');else el.classList.remove('open');
+  });
+  if(id==='histBox')renderHist();
+  if(id==='personaBox')document.getElementById('sysInp').value=persona;
+}
+function savePersona(){
+  persona=document.getElementById('sysInp').value.trim()||DEFAULT_PERSONA;
+  localStorage.setItem(PKEY,persona);
+  document.getElementById('personaBox').classList.remove('open');
+  toast('Persona saved!');
+}
+function newChat(){
+  if(busy)return;
+  const t={id:Date.now()+'',title:'New Chat',msgs:[]};
+  threads.unshift(t);curId=t.id;saveThreads();render();
+}
+function loadChat(id){
+  if(busy)return;
+  curId=id;document.getElementById('histBox').classList.remove('open');render();
+}
+function delChat(id){
+  threads=threads.filter(x=>x.id!==id);
+  if(curId===id)curId=threads[0]?threads[0].id:null;
+  saveThreads();renderHist();render();
+}
+function clearAllHist(){
+  if(busy)return;
+  threads=[];curId=null;saveThreads();renderHist();render();toast('History cleared!');
+}
+function renderHist(){
+  const box=document.getElementById('histList');
+  if(!threads.length){box.innerHTML='<div style="font-size:14px;color:#94a3b8">Wala pang saved chats.</div>';return;}
+  box.innerHTML='';
+  threads.forEach(t=>{
+    const row=document.createElement('div');row.className='hitem';
+    const sp=document.createElement('div');sp.className='htitle';sp.textContent=t.title||'Chat';
+    sp.onclick=()=>loadChat(t.id);
+    const db=document.createElement('button');db.type='button';db.className='btn';db.textContent='Del';
+    db.onclick=()=>delChat(t.id);
+    row.appendChild(sp);row.appendChild(db);box.appendChild(row);
+  });
+}
+function renderAtt(){
+  const bar=document.getElementById('attBar');bar.innerHTML='';
+  if(!attached.length){bar.classList.remove('show');return;}
+  bar.classList.add('show');
+  attached.forEach((f,i)=>{
+    const ch=document.createElement('div');ch.className='chip';
+    ch.innerHTML='<span></span><b>×</b>';
+    ch.querySelector('span').textContent='📄 '+f.name;
+    ch.querySelector('b').onclick=()=>{attached.splice(i,1);renderAtt();};
+    bar.appendChild(ch);
+  });
+}
+function render(){
+  const c=document.getElementById('chat');c.innerHTML='';
+  const t=getCur();
+  if(!t.msgs.length){
+    const d=document.createElement('div');d.className='msg s';
+    d.textContent='Tap Import -> Load para simulan ang 1 offline .gguf model. Supported attachments: .txt, .pdf, .docx, .csv.';
+    c.appendChild(d);return;
+  }
+  t.msgs.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='msg '+(m.role==='user'?'u':'a');
+    if(m.role==='user'){d.textContent=m.content;}
+    else{
+      const tx=document.createElement('div');tx.className='mtxt';tx.textContent=m.content;
+      const act=document.createElement('div');act.className='mact';
+      const cp=document.createElement('button');cp.type='button';cp.className='mbtn';cp.textContent='Copy';
+      cp.onclick=()=>copyTxt(m.content);
+      act.appendChild(cp);d.appendChild(tx);d.appendChild(act);
+    }
+    c.appendChild(d);
+  });
+  c.scrollTop=c.scrollHeight;
+}
+function send(){
+  if(busy){stopAll();return;}
+  if(!hasBridge())return;
+  const inp=document.getElementById('inp');
+  let q=inp.value.trim();
+  if(!q&&!attached.length)return;
+  if(!q&&attached.length)q='Summarize / analyze the attached document(s):';
+  let full=q;
+  if(attached.length){
+    full+='\n\n'+attached.map(f=>'Document: '+f.name+'\n'+f.text).join('\n\n');
+    attached=[];renderAtt();
+  }
+  inp.value='';
+  const t=getCur();
+  if(!t.msgs.length)t.title=q.slice(0,36);
+  t.msgs.push({role:'user',content:full});
+  activeAiMsg={role:'assistant',content:'...'};
+  t.msgs.push(activeAiMsg);
+  saveThreads();render();
+
+  const budget=[];let used=0;
+  for(let i=t.msgs.length-2;i>=0;i--){
+    const m=t.msgs[i];
+    if(used+m.content.length>4500&&budget.length>0)break;
+    budget.unshift({role:m.role,content:m.content});
+    used+=m.content.length;
+  }
+  const apiMsgs=[{role:'system',content:persona},...budget];
+  window.AndroidAI.generate(JSON.stringify(apiMsgs));
+}
+render();
+</script>
+</body>
+</html>
