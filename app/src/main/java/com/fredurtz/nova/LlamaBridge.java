@@ -5,12 +5,14 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.ParcelFileDescriptor;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.CharsetDecoder;
@@ -25,7 +27,6 @@ public class LlamaBridge {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean loaded = false;
     private volatile boolean generating = false;
-    private volatile ParcelFileDescriptor activePfd = null;
     private volatile String activeUri = null;
     private volatile String activeName = "";
     private volatile long activeSize = 0L;
@@ -47,8 +48,16 @@ public class LlamaBridge {
         } catch (Throwable ignored) {}
     }
 
+    private File getModelFile() {
+        return new File(activity.getFilesDir(), "active_model.gguf");
+    }
+
     public void setSelectedModel(Uri uri, String name, long sizeBytes) {
-        unloadInternal();
+        executor.execute(() -> {
+            unloadInternal();
+            File f = getModelFile();
+            if (f.exists()) f.delete();
+        });
         this.activeUri = uri.toString();
         this.activeName = name != null ? name : "model.gguf";
         this.activeSize = sizeBytes;
@@ -57,6 +66,7 @@ public class LlamaBridge {
                 .putString("model_uri", activeUri)
                 .putString("model_name", activeName)
                 .putLong("model_size", activeSize)
+                .remove("copied_uri")
                 .apply();
         emitEvent("modelSelected", activeName);
     }
@@ -86,19 +96,13 @@ public class LlamaBridge {
     }
 
     @JavascriptInterface
-    public void pickModel() {
-        activity.runOnUiThread(host::onPickModel);
-    }
+    public void pickModel() { activity.runOnUiThread(host::onPickModel); }
 
     @JavascriptInterface
-    public void pickDoc() {
-        activity.runOnUiThread(host::onPickDoc);
-    }
+    public void pickDoc() { activity.runOnUiThread(host::onPickDoc); }
 
     @JavascriptInterface
-    public void pickVision() {
-        activity.runOnUiThread(host::onPickVision);
-    }
+    public void pickVision() { activity.runOnUiThread(host::onPickVision); }
 
     @JavascriptInterface
     public void loadModel() {
@@ -106,40 +110,62 @@ public class LlamaBridge {
             emitEvent("error", "Pumili muna ng .gguf gamit ang Import.");
             return;
         }
-        if (generating) {
-            LlamaNative.nativeStop();
-        }
-        emitEvent("status", "Checking RAM...");
+        if (generating) LlamaNative.nativeStop();
+        emitEvent("status", "Preparing " + activeName + "...");
         executor.execute(() -> {
             try {
+                SharedPreferences sp = activity.getSharedPreferences("fredurtz_nova", Context.MODE_PRIVATE);
+                File modelFile = getModelFile();
+                String copiedUri = sp.getString("copied_uri", "");
+
+                if (!modelFile.exists() || modelFile.length() == 0 || !activeUri.equals(copiedUri)) {
+                    unloadInternal();
+                    if (modelFile.exists()) modelFile.delete();
+                    Uri uri = Uri.parse(activeUri);
+                    try (InputStream is = activity.getContentResolver().openInputStream(uri);
+                         FileOutputStream fos = new FileOutputStream(modelFile)) {
+                        if (is == null) {
+                            emitEvent("error", "Hindi mabuksan ang .gguf. I-Import ulit.");
+                            return;
+                        }
+                        byte[] buf = new byte[1024 * 1024];
+                        long total = 0L;
+                        int lastPct = -1;
+                        int n;
+                        while ((n = is.read(buf)) != -1) {
+                            fos.write(buf, 0, n);
+                            total += n;
+                            if (activeSize > 0) {
+                                int pct = (int) Math.min(100, (total * 100L) / activeSize);
+                                if (pct != lastPct && pct % 5 == 0) {
+                                    lastPct = pct;
+                                    emitEvent("status", "Copying " + pct + "%...");
+                                }
+                            } else {
+                                emitEvent("status", "Copying " + (total / (1024 * 1024)) + "MB...");
+                            }
+                        }
+                    }
+                    sp.edit().putString("copied_uri", activeUri).apply();
+                }
+
                 ActivityManager am = (ActivityManager) activity.getSystemService(Context.ACTIVITY_SERVICE);
                 ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
                 am.getMemoryInfo(mi);
-                if (activeSize > 0 && activeSize > (long) (mi.availMem * 0.85)) {
-                    emitEvent("error", "Kulang ang free RAM para sa " + activeName + ".");
+                if (modelFile.length() > (long) (mi.availMem * 0.95)) {
+                    emitEvent("error", "Kulang RAM para sa " + activeName);
                     return;
                 }
 
                 unloadInternal();
                 emitEvent("status", "Loading " + activeName + "...");
-                Uri uri = Uri.parse(activeUri);
-                ParcelFileDescriptor pfd = activity.getContentResolver().openFileDescriptor(uri, "r");
-                if (pfd == null) {
-                    emitEvent("error", "Hindi mabuksan ang .gguf. I-Import ulit.");
-                    return;
-                }
-
                 int cores = Runtime.getRuntime().availableProcessors();
                 int threads = Math.max(2, Math.min(4, cores - 2));
-                String fdPath = "/proc/self/fd/" + pfd.getFd();
-
-                boolean ok = LlamaNative.nativeLoad(fdPath, 2048, threads);
+                boolean ok = LlamaNative.nativeLoad(modelFile.getAbsolutePath(), 2048, threads);
                 if (!ok) {
-                    try { pfd.close(); } catch (Exception ignored) {}
-                    emitEvent("error", "Failed to load .gguf model.");
+                    emitEvent("error", "Failed to load .gguf");
                     return;
                 }
-                activePfd = pfd;
                 loaded = true;
                 emitEvent("ready", activeName);
             } catch (Throwable t) {
@@ -197,9 +223,7 @@ public class LlamaBridge {
                 );
 
                 byte[] tail = pending.toByteArray();
-                if (tail.length > 0) {
-                    emitEvent("token", new String(tail, StandardCharsets.UTF_8));
-                }
+                if (tail.length > 0) emitEvent("token", new String(tail, StandardCharsets.UTF_8));
                 if (res < 0) emitEvent("error", "Generation failed (code " + res + ")");
             } catch (Throwable t) {
                 emitEvent("error", t.getMessage() != null ? t.getMessage() : "Error");
@@ -211,9 +235,7 @@ public class LlamaBridge {
     }
 
     @JavascriptInterface
-    public void stop() {
-        LlamaNative.nativeStop();
-    }
+    public void stop() { LlamaNative.nativeStop(); }
 
     public void shutdown() {
         LlamaNative.nativeStop();
@@ -235,20 +257,13 @@ public class LlamaBridge {
     private void unloadInternal() {
         loaded = false;
         LlamaNative.nativeFree();
-        if (activePfd != null) {
-            try { activePfd.close(); } catch (Exception ignored) {}
-            activePfd = null;
-        }
     }
 
     public void emitEvent(String type, String value) {
         String safeType = JSONObject.quote(type);
         String safeVal = JSONObject.quote(value != null ? value : "");
         activity.runOnUiThread(() ->
-                webView.evaluateJavascript(
-                        "window.onNativeEvent&&window.onNativeEvent(" + safeType + "," + safeVal + ");",
-                        null
-                )
+                webView.evaluateJavascript("window.onNativeEvent&&window.onNativeEvent(" + safeType + "," + safeVal + ");", null)
         );
     }
 
@@ -256,10 +271,7 @@ public class LlamaBridge {
         String safeName = JSONObject.quote(name != null ? name : "file");
         String safeText = JSONObject.quote(text != null ? text : "");
         activity.runOnUiThread(() ->
-                webView.evaluateJavascript(
-                        "window.onDocAttached&&window.onDocAttached(" + safeName + "," + safeText + ");",
-                        null
-                )
+                webView.evaluateJavascript("window.onDocAttached&&window.onDocAttached(" + safeName + "," + safeText + ");", null)
         );
     }
 }

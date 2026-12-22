@@ -38,8 +38,20 @@ public class MainActivity extends Activity implements LlamaBridge.HostActions {
         super.onCreate(savedInstanceState);
         PDFBoxResourceLoader.init(getApplicationContext());
 
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(0xFF0F172A);
+        root.setOnApplyWindowInsetsListener((v, ins) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets b = ins.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+            } else {
+                v.setPadding(ins.getSystemWindowInsetLeft(), ins.getSystemWindowInsetTop(), ins.getSystemWindowInsetRight(), ins.getSystemWindowInsetBottom());
+            }
+            return android.view.WindowInsets.CONSUMED;
+        });
         webView = new WebView(this);
-        setContentView(webView);
+        root.addView(webView);
+        setContentView(root);
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
