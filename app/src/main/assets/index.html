@@ -8,36 +8,36 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;height:100dvh}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 12px;background:#1e293b;border-bottom:1px solid #334155;gap:6px}
-.brand{font-weight:700;font-size:17px;white-space:nowrap}
-.hbtns{display:flex;flex-wrap:wrap;gap:5px}
+.brand{font-weight:700;font-size:18px;white-space:nowrap}
+.hbtns{display:flex;flex-wrap:wrap;gap:6px}
 button{cursor:pointer;font-family:inherit}
 .btn{background:#334155;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;white-space:nowrap}
 .btn-p{background:#2563eb;border-color:#2563eb;color:#fff}
 .btn-d{background:#7f1d1d;border-color:#991b1b;color:#fecaca}
 .mbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0b1220;border-bottom:1px solid #334155}
-#mStatus{flex:1;font-size:12px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.panel{display:none;background:#1e293b;border-bottom:1px solid #334155;padding:14px;max-height:70dvh;overflow-y:auto}
+#mStatus{flex:1;font-size:13px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel{display:none;background:#1e293b;border-bottom:1px solid #334155;padding:14px;max-height:72dvh;overflow-y:auto}
 .panel.open{display:block}
-label{display:block;font-size:13px;font-weight:700;color:#cbd5e1;margin:6px 0}
-textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:10px;font-size:15px;font-family:inherit}
-.row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
-.vnote{font-size:12px;color:#94a3b8;flex:1}
-#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:17px}
-.msg{max-width:92%;padding:11px 14px;border-radius:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+label{display:block;font-size:14px;font-weight:700;color:#cbd5e1;margin:10px 0 5px}
+textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:10px;font-size:16px;font-family:inherit}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.vnote{font-size:12px;color:#94a3b8;width:100%;margin-top:6px}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:18px}
+.msg{max-width:92%;padding:12px 14px;border-radius:14px;font-size:inherit;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .u{align-self:flex-end;background:#2563eb;color:#fff}
 .a{align-self:flex-start;background:#1e293b;border:1px solid #475569;color:#f8fafc}
-.s{align-self:center;background:#1e293b;border:1px solid #334155;color:#cbd5e1;font-size:14px;max-width:96%}
+.s{align-self:center;background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:15px;max-width:96%}
 .mact{display:flex;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #334155}
-.mbtn{background:#0f172a;color:#cbd5e1;border:1px solid #475569;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:600}
+.mbtn{background:#0f172a;color:#cbd5e1;border:1px solid #475569;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:600}
 #attBar{display:none;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#1e293b;border-top:1px solid #334155}
 #attBar.show{display:flex}
-.chip{display:inline-flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #3b82f6;color:#93c5fd;padding:5px 9px;border-radius:8px;font-size:13px}
-.chip b{cursor:pointer;color:#f87171;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#0f172a;border:1px solid #3b82f6;color:#93c5fd;padding:6px 10px;border-radius:8px;font-size:14px}
+.chip b{cursor:pointer;color:#f87171;font-size:18px}
 footer{display:flex;gap:8px;padding:10px;background:#1e293b;border-top:1px solid #334155;align-items:flex-end}
-#inp{flex:1;min-height:48px;max-height:140px;resize:none;font-size:17px}
-.hitem{display:flex;justify-content:space-between;align-items:center;padding:9px;border:1px solid #475569;border-radius:8px;margin-bottom:8px;background:#0f172a;gap:8px}
-.htitle{font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-#toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;padding:9px 15px;border-radius:10px;font-size:14px;font-weight:600;display:none;z-index:99;max-width:90%;text-align:center}
+#inp{flex:1;min-height:56px;max-height:160px;resize:none;font-size:22px;line-height:1.35}
+.hitem{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #475569;border-radius:8px;margin-bottom:8px;background:#0f172a;gap:8px}
+.htitle{font-size:15px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#toast{position:fixed;top:58px;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;font-weight:600;display:none;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,0.4);max-width:90%;text-align:center}
 </style>
 </head>
 <body>
@@ -60,8 +60,8 @@ footer{display:flex;gap:8px;padding:10px;background:#1e293b;border-top:1px solid
 </div>
 
 <div id="histBox" class="panel">
-  <div class="row" style="margin:0 0 10px;justify-content:space-between">
-    <strong style="font-size:14px">Saved History</strong>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <strong style="font-size:15px">Saved Chat History</strong>
     <button type="button" class="btn btn-d" onclick="clearAllHist()">Clear All</button>
   </div>
   <div id="histList"></div>
@@ -70,28 +70,34 @@ footer{display:flex;gap:8px;padding:10px;background:#1e293b;border-top:1px solid
 <div id="personaBox" class="panel">
   <label for="sysInp">System Command Persona:</label>
   <textarea id="sysInp" rows="4" placeholder="Ilagay ang gusto mong persona/role ng AI..."></textarea>
-  <div class="row">
-    <button type="button" class="btn btn-p" onclick="savePersona()">Save Persona</button>
-    <button type="button" class="btn" onclick="pickVision()">Import Vision</button>
+  <label>Laki ng Text sa Chat:</label>
+  <div class="presets">
+    <button type="button" class="btn" onclick="setFont(16)">16px</button>
+    <button type="button" class="btn" onclick="setFont(18)">18px</button>
+    <button type="button" class="btn" onclick="setFont(21)">21px</button>
+    <button type="button" class="btn" onclick="setFont(24)">24px</button>
   </div>
-  <div class="row" style="margin-top:8px">
-    <div id="vStatus" class="vnote">Vision addon: None (optional mmproj*.gguf)</div>
+  <div class="presets" style="margin-top:12px">
+    <button type="button" class="btn btn-p" onclick="savePersona()" style="padding:10px 14px;font-size:15px">Save Persona</button>
+    <button type="button" class="btn" onclick="pickVision()" style="padding:10px 14px;font-size:14px">Import Vision</button>
   </div>
+  <div id="vStatus" class="vnote">Vision addon: None (optional mmproj*.gguf)</div>
 </div>
 
 <div id="chat"></div>
 <div id="attBar"></div>
 
 <footer>
-  <button type="button" class="btn" onclick="pickDoc()">+ File</button>
+  <button type="button" class="btn" onclick="pickDoc()" style="padding:10px 12px;font-size:14px">+ File</button>
   <textarea id="inp" rows="1" placeholder="Mag-type ng mensahe..."></textarea>
-  <button type="button" id="sendBtn" class="btn btn-p" onclick="send()">Send</button>
+  <button type="button" id="sendBtn" class="btn btn-p" onclick="send()" style="padding:10px 14px;font-size:15px">Send</button>
 </footer>
 
 <script>
-const PKEY='fn_persona_v1', HKEY='fn_hist_v1';
+const PKEY='fn_persona_v1', HKEY='fn_hist_v1', FKEY='fn_font_v1';
 const DEFAULT_PERSONA='You are a helpful, direct offline AI assistant.';
 let persona=localStorage.getItem(PKEY)||DEFAULT_PERSONA;
+let chatFont=parseInt(localStorage.getItem(FKEY)||'18',10)||18;
 let threads=JSON.parse(localStorage.getItem(HKEY)||'[]');
 let curId=threads[0]?threads[0].id:null;
 let attached=[];
@@ -100,11 +106,23 @@ let activeAiMsg=null;
 let activeOut='';
 let tmr=null;
 
+function stripThink(s,forApi){
+  if(!s)return'';
+  let t=String(s).replace(/<think>[\s\S]*?<\/think>/gi,'');
+  const o=t.toLowerCase().indexOf('<think>');
+  if(o!==-1){
+    const b=t.slice(0,o).trim();
+    return forApi?b:(b||'Thinking...');
+  }
+  return t.replace(/^\s+/,'');
+}
 function toast(txt){
   const el=document.getElementById('toast');
   el.textContent=txt;el.style.display='block';
   clearTimeout(tmr);tmr=setTimeout(()=>{el.style.display='none';},2200);
 }
+function applyFont(){document.getElementById('chat').style.fontSize=chatFont+'px';}
+function setFont(px){chatFont=px;localStorage.setItem(FKEY,String(px));applyFont();toast('Text size: '+px+'px');}
 function hasBridge(){
   if(window.AndroidAI)return true;
   toast('APK build lang ito gagana.');
@@ -130,7 +148,7 @@ window.onNativeEvent=function(type,val){
     activeAiMsg.content=activeOut;
     const c=document.getElementById('chat');
     const lastTxt=c.children[c.children.length-1]?.querySelector('.mtxt');
-    if(lastTxt)lastTxt.textContent=activeOut;
+    if(lastTxt)lastTxt.textContent=stripThink(activeOut);
     c.scrollTop=c.scrollHeight;
   }
   else if(type==='genDone'){
@@ -148,9 +166,10 @@ window.onDocAttached=function(name,text){
 };
 
 function copyTxt(txt){
+  const clean=stripThink(txt);
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(()=>toast('Copied!')).catch(()=>fbCopy(txt));
-  }else{fbCopy(txt);}
+    navigator.clipboard.writeText(clean).then(()=>toast('Copied!')).catch(()=>fbCopy(clean));
+  }else{fbCopy(clean);}
 }
 function fbCopy(txt){
   const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
@@ -198,7 +217,7 @@ function clearAllHist(){
 }
 function renderHist(){
   const box=document.getElementById('histList');
-  if(!threads.length){box.innerHTML='<div style="font-size:14px;color:#94a3b8">Wala pang saved chats.</div>';return;}
+  if(!threads.length){box.innerHTML='<div style="font-size:15px;color:#94a3b8">Wala pang saved chats.</div>';return;}
   box.innerHTML='';
   threads.forEach(t=>{
     const row=document.createElement('div');row.className='hitem';
@@ -222,6 +241,7 @@ function renderAtt(){
   });
 }
 function render(){
+  applyFont();
   const c=document.getElementById('chat');c.innerHTML='';
   const t=getCur();
   if(!t.msgs.length){
@@ -229,20 +249,45 @@ function render(){
     d.textContent='Tap Import -> Load para simulan ang 1 offline .gguf model. Supported attachments: .txt, .pdf, .docx, .csv.';
     c.appendChild(d);return;
   }
-  t.msgs.forEach(m=>{
+  t.msgs.forEach((m,idx)=>{
     const d=document.createElement('div');
     d.className='msg '+(m.role==='user'?'u':'a');
     if(m.role==='user'){d.textContent=m.content;}
     else{
-      const tx=document.createElement('div');tx.className='mtxt';tx.textContent=m.content;
+      const tx=document.createElement('div');tx.className='mtxt';tx.textContent=stripThink(m.content);
       const act=document.createElement('div');act.className='mact';
       const cp=document.createElement('button');cp.type='button';cp.className='mbtn';cp.textContent='Copy';
       cp.onclick=()=>copyTxt(m.content);
-      act.appendChild(cp);d.appendChild(tx);d.appendChild(act);
+      const rg=document.createElement('button');rg.type='button';rg.className='mbtn';rg.textContent='Regenerate';
+      rg.onclick=()=>regen(idx);
+      act.appendChild(cp);act.appendChild(rg);
+      d.appendChild(tx);d.appendChild(act);
     }
     c.appendChild(d);
   });
   c.scrollTop=c.scrollHeight;
+}
+function runGen(t){
+  const budget=[];let used=0;
+  for(let i=t.msgs.length-2;i>=0;i--){
+    const m=t.msgs[i];
+    const clean=m.role==='assistant'?stripThink(m.content,true):m.content;
+    if(!clean)continue;
+    if(used+clean.length>5000&&budget.length>0)break;
+    budget.unshift({role:m.role,content:clean});
+    used+=clean.length;
+  }
+  const apiMsgs=[{role:'system',content:persona},...budget];
+  window.AndroidAI.generate(JSON.stringify(apiMsgs));
+}
+function regen(idx){
+  if(busy||!hasBridge())return;
+  const t=getCur();
+  t.msgs=t.msgs.slice(0,idx);
+  activeAiMsg={role:'assistant',content:'...'};
+  t.msgs.push(activeAiMsg);
+  saveThreads();render();
+  runGen(t);
 }
 function send(){
   if(busy){stopAll();return;}
@@ -263,16 +308,7 @@ function send(){
   activeAiMsg={role:'assistant',content:'...'};
   t.msgs.push(activeAiMsg);
   saveThreads();render();
-
-  const budget=[];let used=0;
-  for(let i=t.msgs.length-2;i>=0;i--){
-    const m=t.msgs[i];
-    if(used+m.content.length>4500&&budget.length>0)break;
-    budget.unshift({role:m.role,content:m.content});
-    used+=m.content.length;
-  }
-  const apiMsgs=[{role:'system',content:persona},...budget];
-  window.AndroidAI.generate(JSON.stringify(apiMsgs));
+  runGen(t);
 }
 render();
 </script>
